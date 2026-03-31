@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garden Estate — Alert Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo.png" alt="Garden Estate" class="brand-logo" onerror="this.style.display='none'"/>
+      <div class="brand-text">
+        <span class="brand-name">Garden Estate</span>
+        <span class="brand-sub">Alert Dashboard</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item" data-view="alerts">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Alerte
+        <span class="nav-badge" id="alertCount">3</span>
+      </a>
+      <a href="#" class="nav-item" data-view="search">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Căutare Avansată
+      </a>
+      <a href="#" class="nav-item" data-view="favorites">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Favorite
+      </a>
+      <a href="#" class="nav-item" data-view="crm" style="margin-top:20px; color:var(--blue)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V10z"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+        Sincronizare CRM
+      </a>
+      <a href="#" class="nav-item" data-view="trigger" style="color:var(--green-accent)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Trigger AI (Scrape)
+      </a>
+    </nav>
+
+    <div class="sidebar-status">
+      <div class="status-card">
+        <div class="status-dot"></div>
+        <span>Monitorizare Activă</span>
+        <div class="status-detail">Cluj · Florești · 5 surse</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="search-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="Caută rapid (ex: Zorilor, 2 camere, sub 100k)" />
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="alertBell" title="Alerte noi">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="user-avatar">AG</div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content" id="content">
+      
+      <!-- ===============================
+           VIEW: DASHBOARD (Default)
+           =============================== -->
+      <div class="view-section active" id="view-dashboard">
+        <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-number" id="statTotal">0</div>
+          <div class="stat-label">Oferte Totale</div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-number" id="statBestDeals">0</div>
+          <div class="stat-label">🔥 Best Deals</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="statNew">0</div>
+          <div class="stat-label">Noi (24h)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="statAvgPrice">0</div>
+          <div class="stat-label">Preț Mediu €/mp</div>
+        </div>
+      </div>
+
+      <!-- Quick Filters -->
+      <div class="filters-section">
+        <div class="filters-row">
+          <div class="filter-group">
+            <label>Oraș</label>
+            <div class="pill-group" id="cityFilter">
+              <button class="pill active" data-value="all">Toate</button>
+              <button class="pill" data-value="Cluj-Napoca">Cluj-Napoca</button>
+              <button class="pill" data-value="Florești">Florești</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Camere</label>
+            <div class="pill-group" id="roomsFilter">
+              <button class="pill active" data-value="all">Toate</button>
+              <button class="pill" data-value="1">1</button>
+              <button class="pill" data-value="2">2</button>
+              <button class="pill" data-value="3">3</button>
+              <button class="pill" data-value="4">4+</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Semnale</label>
+            <div class="pill-group" id="signalFilter">
+              <button class="pill active" data-value="all">Toate</button>
+              <button class="pill fire" data-value="best">🔥 Best Deal</button>
+              <button class="pill new-pill" data-value="new">🆕 Nou</button>
+              <button class="pill below" data-value="below">📉 Sub Piață</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced Filters Toggle -->
+        <button class="advanced-toggle" id="advancedToggle">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6M9 8h6M17 16h6"/></svg>
+          Filtre Avansate
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="chevron"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="advanced-filters" id="advancedFilters">
+          <div class="adv-grid">
+            <div class="adv-field">
+              <label>Preț Min (€)</label>
+              <input type="number" id="priceMin" placeholder="ex: 50000" />
+            </div>
+            <div class="adv-field">
+              <label>Preț Max (€)</label>
+              <input type="number" id="priceMax" placeholder="ex: 200000" />
+            </div>
+            <div class="adv-field">
+              <label>Preț/mp Max (€)</label>
+              <input type="number" id="pricePerSqmMax" placeholder="ex: 2500" />
+            </div>
+            <div class="adv-field">
+              <label>Suprafață Min (mp)</label>
+              <input type="number" id="areaMin" placeholder="ex: 40" />
+            </div>
+            <div class="adv-field">
+              <label>Suprafață Max (mp)</label>
+              <input type="number" id="areaMax" placeholder="ex: 120" />
+            </div>
+            <div class="adv-field">
+              <label>Etaj</label>
+              <select id="floorFilter">
+                <option value="all">Toate</option>
+                <option value="0">Parter</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4+</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label>Compartimentare</label>
+              <select id="partFilter">
+                <option value="all">Toate</option>
+                <option value="decomandat">Decomandat</option>
+                <option value="semidecomandat">Semidecomandat</option>
+                <option value="open-space">Open Space</option>
+                <option value="circular">Circular</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label>Tip Bloc</label>
+              <select id="buildingFilter">
+                <option value="all">Toate</option>
+                <option value="nou">Bloc Nou</option>
+                <option value="vechi">Bloc Vechi</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label>Cartier / Zonă</label>
+              <select id="neighborhoodFilter">
+                <option value="all">Toate</option>
+              </select>
+            </div>
+          </div>
+          <div class="adv-checks">
+            <label class="check-label"><input type="checkbox" id="chkFurnished" /> Mobilat</label>
+            <label class="check-label"><input type="checkbox" id="chkBalcony" /> Balcon</label>
+            <label class="check-label"><input type="checkbox" id="chkParking" /> Parcare</label>
+            <label class="check-label"><input type="checkbox" id="chkElevator" /> Lift</label>
+            <label class="check-label"><input type="checkbox" id="chkRecent" /> Publicat Recent (24h)</label>
+            <label class="check-label"><input type="checkbox" id="chkNoDuplicates" /> Fără Duplicate</label>
+            <label class="check-label"><input type="checkbox" id="chkOpportunity" /> Doar Oportunități (80+)</label>
+            <label class="check-label"><input type="checkbox" id="chkBelowMarket" /> Sub Prețul Pieței</label>
+          </div>
+          <div class="adv-actions">
+            <button class="btn-secondary" id="resetFilters">Resetează Filtre</button>
+            <button class="btn-primary" id="applyFilters">Aplică Filtre</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sort Bar -->
+      <div class="sort-bar">
+        <span class="results-count" id="resultsCount">0 rezultate</span>
+        <div class="sort-options">
+          <label>Sortează:</label>
+          <select id="sortSelect">
+            <option value="score">Scor Oportunitate ↓</option>
+            <option value="price-asc">Preț ↑</option>
+            <option value="price-desc">Preț ↓</option>
+            <option value="ppsqm">Preț/mp ↑</option>
+            <option value="newest">Cele mai noi</option>
+            <option value="area">Suprafață ↓</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div class="listings-grid" id="listingsGrid"></div>
+      </div> <!-- /view-dashboard -->
+
+      <!-- ===============================
+           VIEW: ALERTE
+           =============================== -->
+      <div class="view-section" id="view-alerts" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Alerte Noi (Best Deals in ultimele 24h)</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem;">Doar proprietăți evaluate cu scor Oportunitate >= 80.</p>
+          </div>
+          <button class="btn-primary">Marchează Toate ca Văzute</button>
+        </div>
+        <div class="listings-grid" id="alertsGrid"></div>
+      </div>
+
+      <!-- ===============================
+           VIEW: CĂUTARE AVANSATĂ
+           =============================== -->
+      <div class="view-section" id="view-search" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Căutare Globală & Profiling</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem;">Caută prin toată baza de date istorică de la proprietari.</p>
+          </div>
+          <button class="btn-secondary" style="color:var(--green-accent); border-color:var(--green-brand);">+ Creează Alertă din Filtre</button>
+        </div>
+        <!-- Mutăm filtrele avansate aici via JS (sau le copiem) -->
+        <div id="searchViewFiltersHost"></div>
+        <div class="sort-bar" style="margin-top:24px;">
+          <span class="results-count" id="searchResultsCount">0 rezultate găsite</span>
+        </div>
+        <div class="listings-grid" id="searchGrid"></div>
+      </div>
+
+      <!-- ===============================
+           VIEW: FAVORITE
+           =============================== -->
+      <div class="view-section" id="view-favorites" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Proprietăți Salvate (Favorite)</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem;">Lista ta personală curată pentru follow-up cu clienții.</p>
+          </div>
+          <button class="btn-secondary">Exportă PDF Client</button>
+        </div>
+        <div class="listings-grid" id="favoritesGrid"></div>
+      </div>
+
+      <!-- ===============================
+           VIEW: TRIGGER AI (Scraping Control)
+           =============================== -->
+      <div class="view-section" id="view-trigger" style="display:none;">
+        <div style="margin-bottom:24px;">
+          <h2 style="font-size:1.5rem; margin-bottom:4px; display:flex; align-items:center; gap:8px;">
+            <svg width="24" height="24" fill="none" stroke="var(--green-accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Trigger AI Control Center
+          </h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">Comandă extragerea manuală de date noi de pe platforme. Filtrare automată NLP pentru "Exclusiv de la Proprietar".</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-bottom:30px;">
+          <!-- Card Sursă 1 -->
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; color:#305dcd; font-weight:700;">OLX.ro</h3>
+              <span style="font-size:0.7rem; background:rgba(16,185,129,0.1); color:var(--emerald); padding:4px 8px; border-radius:999px; font-weight:700;">API Ready</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:20px;">Filtrare standard de proprietar prin flag-ul URL.</p>
+            <button class="btn-primary" style="width:100%; background:#305dcd;" onclick="alert('Inițializare Crawler OLX...')">Pornește Crawler OLX</button>
+          </div>
+
+          <!-- Card Sursă 2 -->
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; color:#1a7837; font-weight:700;">Imobiliare.ro</h3>
+              <span style="font-size:0.7rem; background:rgba(16,185,129,0.1); color:var(--emerald); padding:4px 8px; border-radius:999px; font-weight:700;">NLP Ready</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:20px;">Procesare asincronă cu LLM pentru decriptare descrieri (filtrează zero comision).</p>
+            <button class="btn-primary" style="width:100%; background:#1a7837;" onclick="alert('Inițializare Extractor Imobiliare...')">Pornește Crawler Imobiliare.ro</button>
+          </div>
+
+          <!-- Card Sursă 3 -->
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; color:#e5472f; font-weight:700;">Storia & Publi24</h3>
+              <span style="font-size:0.7rem; background:rgba(245,158,11,0.1); color:var(--orange); padding:4px 8px; border-radius:999px; font-weight:700;">Cross-Check</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:20px;">Cross-reference automat cu datele OLX pentru deduplicare perfectă.</p>
+            <button class="btn-primary" style="width:100%; background:#e5472f;" onclick="alert('Inițializare Crawler Secundar...')">Pornește Crawlere Secundare</button>
+          </div>
+
+          <!-- Terminal / Logs -->
+          <div style="grid-column: 1 / -1; background:#0d1f0d; border-radius:var(--radius); padding:20px; font-family:monospace; color:#4ade80; font-size:0.8rem; height:200px; overflow-y:auto; border:1px solid #1e4a1e;">
+            <div>> Garden Estate AI Core [Version 2.0.4]</div>
+            <div>> Sistemul local activ pe port 3030.</div>
+            <div>> Baza de date conține 56 listări unice de la proprietari din Cluj-Napoca și Florești.</div>
+            <div style="opacity:0.5;">> Așteptare comandă scraper...</div>
+          </div>
+        </div>
+      </div> <!-- /view-trigger -->
+
+      <!-- ===============================
+           VIEW: CRM SYNC / AUTO-POST
+           =============================== -->
+      <div class="view-section" id="view-crm" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px; display:flex; align-items:center; gap:8px;">
+              <svg width="24" height="24" fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><path d="M2 10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V10z"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+              CRM Auto-Post Control Center
+            </h2>
+            <p style="color:var(--text-muted); font-size:0.85rem;">Postare automată și sincronizare către portalul <strong>garden-estate.crmrebs.com</strong>.</p>
+          </div>
+          
+          <div style="display:flex; align-items:center; gap:8px; background:rgba(59, 130, 246, 0.1); border:1px solid rgba(59, 130, 246, 0.2); padding:8px 12px; border-radius:var(--radius-sm);">
+             <div style="width:10px; height:10px; background:var(--blue); border-radius:50%; box-shadow:0 0 5px var(--blue);"></div>
+             <span style="font-size:0.8rem; font-weight:600; color:var(--blue);">Conexiune API Activă</span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-bottom:30px;">
+          <!-- Card Sursă 1 -->
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; color:var(--text-primary); font-weight:700;">Postare Automată "Alerte 80+"</h3>
+              <span style="font-size:0.7rem; background:rgba(16,185,129,0.1); color:var(--emerald); padding:4px 8px; border-radius:999px; font-weight:700;">A.I. Trigger</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:20px;">Preluare automată a celor mai bune oferte din ultimele 24h și postare pe CRM REBS cu generare text NLP.</p>
+            <button class="btn-primary" style="width:100%; background:var(--blue);" onclick="triggerCrmPost('alerts')">Pornește Postare Automată</button>
+          </div>
+
+          <!-- Card Sursă 2 -->
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; color:var(--text-primary); font-weight:700;">Sync "Salvează-te (Favorite)"</h3>
+              <span style="font-size:0.7rem; background:rgba(59,130,246,0.1); color:var(--blue); padding:4px 8px; border-radius:999px; font-weight:700;">Manual Batch</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:20px;">Exportă întregul coș de "Favorite" către baza de date REBS pe lista de oferte în curând.</p>
+            <button class="btn-primary" style="width:100%; background:var(--blue);" onclick="triggerCrmPost('favorites')">Sincronizează Favorite</button>
+          </div>
+
+          <!-- Card Sursă 3 -->
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1.1rem; color:var(--text-primary); font-weight:700;">Update Listings / Prețuri</h3>
+              <span style="font-size:0.7rem; background:rgba(245,158,11,0.1); color:var(--orange); padding:4px 8px; border-radius:999px; font-weight:700;">Daily Cron</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:20px;">Verifică ofertele deja publicate în CRM și actualizează statusul sau prețul curent dacă au apărut reduceri pe OLX/Storia.</p>
+            <button class="btn-primary" style="width:100%; background:var(--blue);" onclick="triggerCrmPost('update')">Actualizează Prețuri pe CRM</button>
+          </div>
+
+          <!-- Terminal / Logs CRM -->
+          <div style="grid-column: 1 / -1; background:#0d1117; border-radius:var(--radius); padding:20px; font-family:monospace; color:#58a6ff; font-size:0.8rem; height:200px; overflow-y:auto; border:1px solid #30363d;">
+            <div>> Garden Estate CRM Broker [Connected to garden-estate.crmrebs.com]</div>
+            <div>> Token REBS Validat cu Succes.</div>
+            <div id="crmTerminalLogs">
+              <div style="opacity:0.5;">> Așteptare trigger de postare automată...</div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- /view-crm -->
+
+    </div>
+  </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="detailModal">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
